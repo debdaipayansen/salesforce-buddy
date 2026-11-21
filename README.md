@@ -53,6 +53,7 @@ Copy `backend/.env.example` to `backend/.env` and fill in:
 | Setting | Purpose |
 | --- | --- |
 | `ANTHROPIC_API_KEY` | Key from the Claude Console (platform.claude.com) |
+| `ANTHROPIC_WORKSPACE_ID` | Only needed if the key is not limited to one workspace |
 | `CLAUDE_MODEL` | Default `claude-sonnet-5-5`. Use `claude-haiku-5-5` for lower cost |
 | `CLAUDE_EFFORT` | `low` (default, fastest), `medium` or `high` (most thorough) |
 | `JIRA_BASE_URL` | For example `https://yourcompany.atlassian.net` |

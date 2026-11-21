@@ -18,6 +18,10 @@ class Settings:
         return _get("ANTHROPIC_API_KEY")
 
     @property
+    def anthropic_workspace_id(self) -> str:
+        return _get("ANTHROPIC_WORKSPACE_ID")
+
+    @property
     def claude_model(self) -> str:
         return _get("CLAUDE_MODEL") or "claude-sonnet-5-5"
 

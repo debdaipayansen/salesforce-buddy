@@ -16,6 +16,7 @@ def client(monkeypatch, tmp_path):
     monkeypatch.setenv("ANTHROPIC_API_KEY", "test-key")
     monkeypatch.setenv("CLAUDE_MODEL", "")
     monkeypatch.setenv("CLAUDE_EFFORT", "")
+    monkeypatch.setenv("ANTHROPIC_WORKSPACE_ID", "")
     for var in ("JIRA_BASE_URL", "JIRA_EMAIL", "JIRA_API_TOKEN"):
         monkeypatch.setenv(var, "")
     return TestClient(main.app)
@@ -125,7 +126,8 @@ def test_claude_request_is_well_formed(client, monkeypatch):
     assert resp.json() == {"reply": "Hello there"}  # thinking blocks are not shown
     body, headers = seen["json"], seen["headers"]
     assert seen["url"] == "https://api.anthropic.com/v1/messages"
-    assert headers["x-api-key"] == "test-key"
+    assert headers["Authorization"] == "Bearer test-key"
+    assert "anthropic-workspace-id" not in headers
     assert headers["anthropic-version"]
     assert body["model"] == "claude-sonnet-5-5"
     assert body["system"] == BUDDY_SYSTEM_PROMPT
@@ -320,3 +322,16 @@ def test_pasted_story_reports_llm_errors(client, monkeypatch):
     monkeypatch.setenv("ANTHROPIC_API_KEY", "")
     resp = client.post("/api/stories/explain", json={"description": "something"})
     assert resp.status_code == 503
+
+
+def test_workspace_header_is_sent_when_configured(client, monkeypatch):
+    monkeypatch.setenv("ANTHROPIC_WORKSPACE_ID", "wrkspc_123")
+    seen = {}
+
+    def fake_post(url, **kwargs):
+        seen.update(kwargs["headers"])
+        return httpx.Response(200, json={"content": [{"type": "text", "text": "ok"}]})
+
+    monkeypatch.setattr(httpx, "post", fake_post)
+    client.post("/api/chat", json={"messages": [user("hi")]})
+    assert seen["anthropic-workspace-id"] == "wrkspc_123"

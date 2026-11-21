@@ -26,6 +26,18 @@ class LLMError(Exception):
         self.status = status
 
 
+def _headers() -> dict:
+    headers = {
+        "Authorization": f"Bearer {settings.anthropic_api_key}",
+        "anthropic-version": API_VERSION,
+        "content-type": "application/json",
+    }
+    # Only needed for API keys that are not scoped to a single workspace.
+    if settings.anthropic_workspace_id:
+        headers["anthropic-workspace-id"] = settings.anthropic_workspace_id
+    return headers
+
+
 def generate(
     messages: list[dict],
     system_prompt: Optional[str] = None,
@@ -59,11 +71,7 @@ def generate(
         resp = httpx.post(
             API_URL,
             json=body,
-            headers={
-                "x-api-key": settings.anthropic_api_key,
-                "anthropic-version": API_VERSION,
-                "content-type": "application/json",
-            },
+            headers=_headers(),
             timeout=120,
         )
     except httpx.HTTPError as exc:
