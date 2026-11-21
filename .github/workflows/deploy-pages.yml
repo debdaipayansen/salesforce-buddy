@@ -1,0 +1,52 @@
+# Builds the website and publishes it to GitHub Pages on every push to main.
+# Set the backend address once: repository Settings > Secrets and variables > Actions >
+# Variables > New variable, name API_BASE_URL, value e.g. https://salesforce-buddy-api.onrender.com
+name: Deploy website to GitHub Pages
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Run website tests
+        run: npm test -- --watchAll=false
+        env:
+          CI: "true"
+      - name: Build website
+        run: npm run build
+        env:
+          REACT_APP_API_BASE: ${{ vars.API_BASE_URL }}
+          GENERATE_SOURCEMAP: "false"
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: build
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4

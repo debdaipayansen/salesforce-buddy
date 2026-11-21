@@ -1,0 +1,23 @@
+# Render "Blueprint" for the Salesforce Buddy backend (https://render.com).
+# In Render: New > Blueprint > pick this repository. Render will ask for the two
+# values marked sync: false. Never put the API key in this file.
+services:
+  - type: web
+    name: salesforce-buddy-api
+    runtime: python
+    plan: free
+    rootDir: backend
+    buildCommand: pip install -r requirements.txt
+    startCommand: uvicorn app.main:app --host 0.0.0.0 --port $PORT
+    healthCheckPath: /api/health
+    envVars:
+      - key: PYTHON_VERSION
+        value: 3.12.7
+      - key: ANTHROPIC_API_KEY
+        sync: false   # paste your Claude API key in Render when asked
+      - key: ALLOWED_ORIGINS
+        sync: false   # your GitHub Pages address, e.g. https://your-username.github.io
+      - key: CLAUDE_MODEL
+        value: claude-sonnet-5-5
+      - key: CLAUDE_EFFORT
+        value: low
