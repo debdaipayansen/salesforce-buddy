@@ -1,6 +1,7 @@
 # Builds the website and publishes it to GitHub Pages on every push to main.
-# Set the backend address once: repository Settings > Secrets and variables > Actions >
-# Variables > New variable, name API_BASE_URL, value e.g. https://salesforce-buddy-api.onrender.com
+# The website talks to the backend on Render. The address is public (not a secret).
+# To change it without editing this file, add a repository variable API_BASE_URL
+# (Settings > Secrets and variables > Actions > Variables); it takes priority.
 name: Deploy website to GitHub Pages
 
 on:
@@ -34,7 +35,7 @@ jobs:
       - name: Build website
         run: npm run build
         env:
-          REACT_APP_API_BASE: ${{ vars.API_BASE_URL }}
+          REACT_APP_API_BASE: ${{ vars.API_BASE_URL || 'https://salesforce-buddy-api.onrender.com' }}
           GENERATE_SOURCEMAP: "false"
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3

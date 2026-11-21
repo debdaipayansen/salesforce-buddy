@@ -72,9 +72,9 @@ npm test                (front-end tests)
 
 - **Backend** on [Render](https://render.com): New > Blueprint > choose this repository (uses `render.yaml`).
   Enter `ANTHROPIC_API_KEY` and `ALLOWED_ORIGINS` (your GitHub Pages address) when asked.
-- **Website** on GitHub Pages: Settings > Pages > Source: GitHub Actions. Then Settings > Secrets and variables >
-  Actions > Variables: add `API_BASE_URL` = your Render address. Every push to `main` rebuilds the site
-  (`.github/workflows/deploy-pages.yml`).
+- **Website** on GitHub Pages (Settings > Pages > Source: GitHub Actions): https://debdaipayansen.github.io/salesforce-buddy/
+  Every push to `main` rebuilds the site (`.github/workflows/deploy-pages.yml`). It calls the backend at
+  https://salesforce-buddy-api.onrender.com (set in the workflow; a repository variable `API_BASE_URL` overrides it).
 - The API key lives only in `backend/.env` (your computer) and in Render's settings. Never commit it.
 
 ## Roadmap
