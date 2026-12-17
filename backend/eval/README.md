@@ -95,20 +95,24 @@ download. The results file is marked "do not report"; use it only to check the h
 `corpus/` holds a small, fully fictional corpus written for this study, so the work does not
 depend on company approval:
 
-- `public/`: 8 notes on Salesforce concepts testers need (sandboxes, security model, automation,
-  Apex tests, deployment, data tools, debugging), written in our own words. Check each fact against
+- `public/`: 12 notes on Salesforce concepts testers need (sandboxes, security model, automation,
+  Apex tests, deployment, data tools, debugging, Service Cloud, Experience Cloud, Lightning pages,
+  types of testing), written in our own words. Check each fact against
   the current Salesforce documentation before relying on it, and record the date you checked.
-- `project/`: 8 documents for an imaginary Service Cloud claims project, "Helios" (environments,
-  test strategy, release process, defect process, onboarding, test data, automation, glossary).
-- `jira/issues.json`: 12 Jira-style stories with acceptance criteria and links, and 28 Xray-style test cases.
+- `project/`: 17 documents for an imaginary Service Cloud claims project, "Helios" (environments,
+  test strategy, release process and history, defect process, onboarding, test data, automation,
+  glossary, UAT, Home claims, customer portal, integrations, performance, accessibility, Jira usage,
+  data migration). Several cover look-alike topics on purpose (Motor vs Home routing, UAT vs
+  regression, the portal flow vs FNOL) so that retrieval has near-miss distractors to get wrong.
+- `jira/issues.json`: 20 Jira-style stories with acceptance criteria and links, and 45 Xray-style test cases.
 
 To add documents, drop Markdown files into `public/` or `project/` (`# Title`, then `## Section`
 headings) or add stories to the JSON. Section ids are `filename#heading-slug`.
 
 ## The starter benchmark
 
-`benchmark/questions.jsonl` has 62 questions: 20 concept, 20 project process, 10 Jira story,
-6 multi-hop and 6 unanswerable, split 19 dev / 43 test. **All items are drafts written by Claude**
+`benchmark/questions.jsonl` has 105 questions: 32 concept, 36 project process, 16 Jira story,
+10 multi-hop and 11 unanswerable, split 33 dev / 72 test. **All items are drafts written by Claude**
 (`"status": "draft"`): each needs human review (keep, edit or drop; check the gold answer and gold
 sections) before results are reported. The plan's target is about 180 items, with seed questions
 from QA colleagues and a 40-item overlap labelled by a second annotator for Cohen's kappa.
@@ -119,9 +123,9 @@ unanswerable items with gold sections.
 
 ## Known limits of this first version
 
-- The corpus is small (140 sections), so retrieval scores are high for every system and the
-  differences are narrow. Growing the corpus (the public Salesforce documentation snapshot and
-  more project documents) will separate the systems more clearly.
+- The corpus is still small (236 sections), so retrieval scores are high for every system and the
+  differences are narrow. Adding a public Salesforce documentation snapshot will make retrieval
+  harder and separate the systems more clearly.
 - Judge validation against human labels (Cohen's kappa on about 50 answers) is not automated yet:
   use `per_item.csv` to sample answers for hand labelling.
 - Metamorphic tests (paraphrase invariance, irrelevant-document and injected-instruction robustness)

@@ -7,7 +7,7 @@ Helios uses four test levels. Developers own Apex unit tests and flow debug runs
 A story enters system testing when it is deployed to HELIOS-QA, its acceptance criteria are final in Jira, and its test cases are linked in Xray. A story exits system testing when every linked test case has passed or has an accepted defect, and no open defect of severity S1 or S2 remains against it.
 
 ## Regression testing
-The sprint regression suite runs in HELIOS-QA every Thursday of the second sprint week, before the code freeze. The release regression suite runs in HELIOS-UAT after the release candidate is deployed there, and must reach a 98% pass rate with no S1 or S2 defects open before the release can be approved. The automated part of both suites runs nightly; the manual part is split between QA engineers in the regression planning meeting.
+The sprint regression suite runs in HELIOS-QA on the Tuesday of the second sprint week, before the code freeze. The release regression suite runs in HELIOS-UAT after the release candidate is deployed there, and must reach a 98% pass rate with no S1 or S2 defects open before the release can be approved. The automated part of both suites runs nightly; the manual part is split between QA engineers in the regression planning meeting.
 
 ## Test case design
 Every acceptance criterion needs at least one positive and one negative test case. Test cases are written in Xray using the Given, When, Then format and linked to the story with the Tests link. Test cases for record-triggered automation must include a bulk case with 200 records loaded through Data Loader.
