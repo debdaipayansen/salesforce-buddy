@@ -47,6 +47,18 @@ def generate(
 
     effort: "low" | "medium" | "high". Defaults to CLAUDE_EFFORT from backend/.env.
     """
+    return generate_with_usage(messages, system_prompt, effort)["text"]
+
+
+def generate_with_usage(
+    messages: list[dict],
+    system_prompt: Optional[str] = None,
+    effort: Optional[str] = None,
+    model: Optional[str] = None,
+) -> dict:
+    """Like generate(), but returns {"text", "usage", "model"} and accepts a model
+    override. Used by the evaluation harness (eval/) to log token counts and to
+    run a different judge model."""
     if not settings.anthropic_api_key:
         raise LLMError(
             "The assistant is not configured yet: ANTHROPIC_API_KEY is missing in backend/.env.",
@@ -55,7 +67,7 @@ def generate(
 
     level = effort or settings.claude_effort
     body: dict = {
-        "model": settings.claude_model,
+        "model": model or settings.claude_model,
         "max_tokens": MAX_TOKENS,
         "messages": [
             {"role": "assistant" if m["role"] == "assistant" else "user", "content": m["text"]}
@@ -102,4 +114,4 @@ def generate(
         raise LLMError("Claude returned a response the app could not read.") from exc
     if not text:
         raise LLMError("Claude returned an empty response. Try rephrasing the question.")
-    return text
+    return {"text": text, "usage": data.get("usage", {}), "model": data.get("model", body["model"])}

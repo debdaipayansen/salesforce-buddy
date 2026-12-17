@@ -1,0 +1,5 @@
+# Extra packages for the offline evaluation harness (eval/). Not needed to run the app.
+# Install with:  pip install -r requirements.txt -r requirements-eval.txt
+numpy>=1.26
+sentence-transformers>=3.0   # local embedding models and cross-encoder rerankers (downloads from Hugging Face on first use)
+matplotlib>=3.8              # charts in the results folder (optional)

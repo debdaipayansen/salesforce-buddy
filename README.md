@@ -63,7 +63,7 @@ Copy `backend/.env.example` to `backend/.env` and fill in:
 
 ```
 cd backend
-python -m pytest        (25 API tests; the LLM and Jira are mocked, so no keys are needed)
+python -m pytest        (API and evaluation-harness tests; the LLM and Jira are mocked, so no keys are needed)
 
 npm test                (front-end tests)
 ```
@@ -82,5 +82,7 @@ npm test                (front-end tests)
 1. **Foundation (done):** secure backend, chat with memory, daily tip, Jira endpoint, tests.
 2. **Connect:** live Jira access; real Quick Links from a document folder.
 3. **Project-aware answers (RAG):** index project documents; answers cite their source.
-4. **Evaluation:** benchmark question set; retrieval accuracy, answer relevance and faithfulness.
+4. **Evaluation (harness started):** `backend/eval/` compares S0 (no retrieval) to S4 (hybrid + rerank + Jira expansion + abstention)
+   on a benchmark of onboarding questions: Precision@K, Recall@K, MRR, nDCG, faithfulness, correctness and hallucination rate.
+   See [backend/eval/README.md](backend/eval/README.md).
 5. **Pilot:** feedback buttons, user study with new joiners.

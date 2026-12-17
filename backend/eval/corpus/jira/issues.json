@@ -1,0 +1,174 @@
+{
+  "_note": "Fictional Jira-style stories and Xray test cases written for the Salesforce Buddy evaluation. Not real project data.",
+  "stories": [
+    {
+      "key": "HEL-101",
+      "summary": "Route new Motor claims to queues by claim value",
+      "description": "As a Claims Supervisor I want new Motor claims routed automatically so that small claims are handled quickly by the fast track team. Update the Helios case assignment rule for Motor claims.",
+      "acceptance_criteria": [
+        "A new Motor claim with an estimated value under 5,000 dollars is assigned to the Motor Fast Track queue.",
+        "A new Motor claim with an estimated value of 5,000 dollars or more is assigned to the Motor Claims queue.",
+        "A Motor claim with the Fraud Flag checked is assigned to the Fraud Review queue whatever its value.",
+        "Assignment happens on creation only; editing the value later does not reassign the claim."
+      ],
+      "links": ["HEL-104"]
+    },
+    {
+      "key": "HEL-102",
+      "summary": "Require policy number on Claim cases",
+      "description": "As a Claims Agent I must not be able to save a Claim without a policy number, so that every claim can be checked against the policy. Add a validation rule on Case for the Claim record type.",
+      "acceptance_criteria": [
+        "Saving a Claim case with an empty Policy Number shows the error 'Enter the policy number before saving the claim.' under the Policy Number field.",
+        "The rule applies only to the Claim record type, not to General Enquiry cases.",
+        "The rule also applies to claims created through Data Loader and the customer portal."
+      ],
+      "links": []
+    },
+    {
+      "key": "HEL-103",
+      "summary": "FNOL screen flow for Motor claims",
+      "description": "As a Claims Agent I want a guided screen flow to capture First Notice of Loss for Motor claims during a phone call, so that every required detail is collected in one go.",
+      "acceptance_criteria": [
+        "The FNOL flow is launched from a New FNOL button on the Policy record page.",
+        "The flow asks for incident date, incident location, a description and whether anyone was injured.",
+        "The incident date cannot be in the future or before the policy start date.",
+        "When the flow finishes it creates a Claim case with status New linked to the policy and opens it.",
+        "If anyone was injured, the claim's Injury Involved checkbox is set and the claim priority is High."
+      ],
+      "links": ["HEL-101"]
+    },
+    {
+      "key": "HEL-104",
+      "summary": "Fraud Flag can only be cleared by Fraud Analysts",
+      "description": "As a Fraud Analyst I want only my team to be able to clear the Fraud Flag, so that suspicious claims are not released without review.",
+      "acceptance_criteria": [
+        "Claims Supervisors can set the Fraud Flag but cannot clear it.",
+        "Fraud Analysts can set and clear the Fraud Flag.",
+        "Claims Agents and Read Only Auditors cannot edit the Fraud Flag.",
+        "Every change to the Fraud Flag is recorded in field history."
+      ],
+      "links": ["HEL-101", "HEL-109"]
+    },
+    {
+      "key": "HEL-105",
+      "summary": "Claim approval for payouts over 25,000 dollars",
+      "description": "As a Claims Supervisor I want claims with a payout over 25,000 dollars to need my approval, so that large payments are checked.",
+      "acceptance_criteria": [
+        "A claim with an approved amount over 25,000 dollars can be submitted for approval by the claim owner.",
+        "The claim is locked while approval is pending.",
+        "On approval the claim status changes to Approved and the agent receives an email.",
+        "On rejection the claim status returns to Assessing and the rejection reason is mandatory.",
+        "Claims of 25,000 dollars or less cannot be submitted for approval."
+      ],
+      "links": []
+    },
+    {
+      "key": "HEL-106",
+      "summary": "Nightly PAS policy sync",
+      "description": "As the business I want policy data copied from the policy administration system every night, so that agents see current policy details in Salesforce.",
+      "acceptance_criteria": [
+        "A scheduled job at 02:00 IST upserts Policy__c records from PAS using Policy Number as the external ID.",
+        "Policies cancelled in PAS are marked Cancelled in Salesforce, not deleted.",
+        "Records that fail to sync are logged in the Integration_Log__c object with the error message.",
+        "The job processes at least 50,000 policies within 30 minutes."
+      ],
+      "links": []
+    },
+    {
+      "key": "HEL-107",
+      "summary": "Awaiting Documents reminder email",
+      "description": "As a Claims Agent I want customers reminded automatically when a claim is waiting for documents, so that claims do not stall.",
+      "acceptance_criteria": [
+        "When a claim has been in status Awaiting Documents for 7 days, the customer receives the Document Reminder email template.",
+        "A second reminder is sent after 14 days, and the claim owner gets a task to call the customer.",
+        "No reminder is sent if the status changes before the reminder date."
+      ],
+      "links": []
+    },
+    {
+      "key": "HEL-108",
+      "summary": "Claims Agent cannot see Fraud Review claims",
+      "description": "As a Fraud Analyst I want claims under fraud review hidden from Claims Agents, so that the investigation is not compromised.",
+      "acceptance_criteria": [
+        "Claims owned by the Fraud Review queue are not visible to users with the Claims Agent persona in list views, search or reports.",
+        "Claims Supervisors and Fraud Analysts can see Fraud Review claims.",
+        "When the Fraud Flag is cleared and the claim returns to a Motor or Home queue, agents can see it again."
+      ],
+      "links": ["HEL-104"]
+    },
+    {
+      "key": "HEL-109",
+      "summary": "Fraud score integration sets the Fraud Flag",
+      "description": "As a Fraud Analyst I want the fraud scoring service to flag risky claims automatically when they are created.",
+      "acceptance_criteria": [
+        "On claim creation the fraud scoring service is called with the claim and policy details.",
+        "If the returned risk score is 80 or more, the Fraud Flag is checked and the score is stored in Fraud_Score__c.",
+        "If the service does not respond within 10 seconds, the claim is saved without a score and a retry is queued."
+      ],
+      "links": ["HEL-104"]
+    },
+    {
+      "key": "HEL-110",
+      "summary": "Show policy coverage on the Claim record page",
+      "description": "As a Claims Agent I want to see the policy's coverage limits and excess on the claim page, so that I do not need to open the policy.",
+      "acceptance_criteria": [
+        "The Claim record page shows Coverage Limit, Excess Amount and Policy Status from the linked policy.",
+        "The fields are read-only on the claim.",
+        "On the Salesforce mobile app the fields appear in the compact layout."
+      ],
+      "links": []
+    },
+    {
+      "key": "HEL-111",
+      "summary": "Close paid claims automatically after 30 days",
+      "description": "As a Claims Supervisor I want paid claims closed automatically so that queues stay clean.",
+      "acceptance_criteria": [
+        "A schedule-triggered flow runs daily at 03:00 IST.",
+        "Claims in status Paid for 30 days or more are set to Closed.",
+        "Claims with an open task are not closed."
+      ],
+      "links": []
+    },
+    {
+      "key": "HEL-112",
+      "summary": "Customer portal claim status page",
+      "description": "As a customer I want to see the status of my claim in the customer portal, so that I do not need to call.",
+      "acceptance_criteria": [
+        "Logged-in customers see a list of their own claims with claim number, status and last updated date.",
+        "Customers cannot see claims of other customers.",
+        "Internal fields such as Fraud Flag and Fraud Score are never shown in the portal."
+      ],
+      "links": ["HEL-108"]
+    }
+  ],
+  "test_cases": [
+    {"key": "TC-201", "covers": "HEL-101", "summary": "Motor claim under 5,000 goes to Motor Fast Track", "steps": "Given a Claims Agent, when they create a Motor claim with estimated value 4,999 dollars, then the claim owner is the Motor Fast Track queue."},
+    {"key": "TC-202", "covers": "HEL-101", "summary": "Motor claim at 5,000 goes to Motor Claims", "steps": "Given a Claims Agent, when they create a Motor claim with estimated value exactly 5,000 dollars, then the claim owner is the Motor Claims queue."},
+    {"key": "TC-203", "covers": "HEL-101", "summary": "Fraud-flagged Motor claim goes to Fraud Review", "steps": "Given a Motor claim with value 1,000 dollars and Fraud Flag checked at creation, when it is saved, then the owner is the Fraud Review queue."},
+    {"key": "TC-204", "covers": "HEL-101", "summary": "Editing value does not reassign", "steps": "Given a Motor claim in Motor Fast Track, when the estimated value is edited to 9,000 dollars, then the owner stays Motor Fast Track."},
+    {"key": "TC-205", "covers": "HEL-101", "summary": "Bulk load of 200 Motor claims routes correctly", "steps": "Given the 200-record Motor claims CSV with mixed values, when it is loaded with Data Loader into HELIOS-QA, then every claim is in the expected queue."},
+    {"key": "TC-211", "covers": "HEL-102", "summary": "Claim without policy number is blocked", "steps": "Given a Claims Agent on a new Claim case, when they save with Policy Number empty, then the field error 'Enter the policy number before saving the claim.' appears."},
+    {"key": "TC-212", "covers": "HEL-102", "summary": "General Enquiry without policy number saves", "steps": "Given a General Enquiry case with no policy number, when it is saved, then it saves without error."},
+    {"key": "TC-213", "covers": "HEL-102", "summary": "Data Loader claim without policy number fails", "steps": "Given a CSV of Claim cases with an empty Policy Number, when loaded with Data Loader, then each row fails with the validation error."},
+    {"key": "TC-221", "covers": "HEL-103", "summary": "FNOL flow creates a New claim", "steps": "Given a Policy record, when the agent completes the FNOL flow with valid details, then a Claim case with status New linked to the policy opens."},
+    {"key": "TC-222", "covers": "HEL-103", "summary": "FNOL rejects future incident date", "steps": "Given the FNOL flow, when the incident date is tomorrow, then the flow shows an error and does not continue."},
+    {"key": "TC-223", "covers": "HEL-103", "summary": "Injury sets High priority", "steps": "Given the FNOL flow, when the agent answers yes to injury, then the created claim has Injury Involved checked and priority High."},
+    {"key": "TC-231", "covers": "HEL-104", "summary": "Supervisor cannot clear Fraud Flag", "steps": "Given a flagged claim, when logged in as qa.supervisor1 and unchecking Fraud Flag, then the save is refused."},
+    {"key": "TC-232", "covers": "HEL-104", "summary": "Fraud Analyst clears Fraud Flag", "steps": "Given a flagged claim, when logged in as qa.fraud1 and unchecking Fraud Flag, then the save succeeds and field history shows the change."},
+    {"key": "TC-241", "covers": "HEL-105", "summary": "Claim over 25,000 approved by supervisor", "steps": "Given a claim with approved amount 30,000 dollars submitted for approval, when the supervisor approves, then status is Approved and the agent gets the email."},
+    {"key": "TC-242", "covers": "HEL-105", "summary": "Rejection needs a reason", "steps": "Given a pending approval, when the supervisor rejects without a reason, then rejection is blocked; with a reason, status returns to Assessing."},
+    {"key": "TC-243", "covers": "HEL-105", "summary": "Claim of 25,000 cannot be submitted", "steps": "Given a claim with approved amount exactly 25,000 dollars, when the owner clicks Submit for Approval, then an error says the claim does not meet the entry criteria."},
+    {"key": "TC-251", "covers": "HEL-106", "summary": "Cancelled policy marked Cancelled", "steps": "Given a policy cancelled in the PAS stub, when the nightly sync runs, then the Policy__c record status is Cancelled and the record still exists."},
+    {"key": "TC-252", "covers": "HEL-106", "summary": "Sync failure logged", "steps": "Given a PAS policy with an invalid date, when the sync runs, then an Integration_Log__c record holds the error."},
+    {"key": "TC-261", "covers": "HEL-107", "summary": "Reminder after 7 days", "steps": "Given a claim set to Awaiting Documents 7 days ago, when the scheduled path runs, then the customer receives the Document Reminder email."},
+    {"key": "TC-271", "covers": "HEL-108", "summary": "Agent cannot find Fraud Review claim", "steps": "Given a claim owned by the Fraud Review queue, when logged in as qa.agent1 and searching its claim number, then no result is shown."},
+    {"key": "TC-272", "covers": "HEL-108", "summary": "Claim visible again after flag cleared", "steps": "Given a Fraud Review claim, when a Fraud Analyst clears the flag and the claim moves to Motor Claims, then qa.agent1 can open it."},
+    {"key": "TC-281", "covers": "HEL-109", "summary": "High score sets Fraud Flag", "steps": "Given the fraud scoring stub returns 85, when a claim is created, then Fraud Flag is checked and Fraud_Score__c is 85."},
+    {"key": "TC-282", "covers": "HEL-109", "summary": "Timeout queues a retry", "steps": "Given the fraud scoring stub delays 15 seconds, when a claim is created, then it saves without a score and a retry job is queued."},
+    {"key": "TC-291", "covers": "HEL-110", "summary": "Coverage fields on mobile", "steps": "Given a claim opened in the Salesforce mobile app, when the record loads, then Coverage Limit, Excess Amount and Policy Status appear in the compact layout."},
+    {"key": "TC-301", "covers": "HEL-111", "summary": "Paid claim closed after 30 days", "steps": "Given a claim Paid 31 days ago with no open tasks, when the daily flow runs, then the status is Closed."},
+    {"key": "TC-302", "covers": "HEL-111", "summary": "Paid claim with open task stays open", "steps": "Given a claim Paid 40 days ago with an open task, when the daily flow runs, then the status stays Paid."},
+    {"key": "TC-311", "covers": "HEL-112", "summary": "Portal hides other customers' claims", "steps": "Given two portal customers with claims, when customer A logs in, then only customer A's claims are listed."},
+    {"key": "TC-312", "covers": "HEL-112", "summary": "Portal never shows fraud fields", "steps": "Given a flagged claim, when its customer views it in the portal, then Fraud Flag and Fraud Score are not shown."}
+  ]
+}
