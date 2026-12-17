@@ -33,3 +33,7 @@ __pycache__/
 .venv/
 venv/
 .pytest_cache/
+
+# evaluation harness: cached LLM calls and run outputs (copy chosen results into the report)
+backend/eval/.cache/
+backend/eval/results/
