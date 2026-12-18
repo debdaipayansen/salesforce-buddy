@@ -41,7 +41,15 @@ def reciprocal_rank(ranking, sections, gold) -> float:
 
 
 def ndcg_at_k(ranking, sections, gold, k=10) -> float:
-    rel = [1.0 if r else 0.0 for r in _rel(ranking[:k], sections, gold)]
+    """Binary nDCG over gold sections: a chunk gains 1 only if it covers a gold section
+    that no higher-ranked chunk has covered, so several chunks cut from one section are
+    credited once and the score stays within [0, 1] for every chunking strategy."""
+    seen: set = set()
+    rel = []
+    for r in _rel(ranking[:k], sections, gold):
+        new = r - seen
+        rel.append(1.0 if new else 0.0)
+        seen |= r
     dcg = sum(g / math.log2(i + 1) for i, g in enumerate(rel, 1))
     ideal = sum(1.0 / math.log2(i + 1) for i in range(1, min(len(gold), k) + 1))
     return dcg / ideal if ideal else float("nan")

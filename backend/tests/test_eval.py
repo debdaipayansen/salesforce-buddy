@@ -191,3 +191,11 @@ def test_full_run_with_mocked_llm(monkeypatch, tmp_path):
     main(["--embedder", "hashing", "--reranker", "overlap", "--split", "dev", "--limit", "6",
           "--judge-model", "judge-x", "--out", str(tmp_path / "res2")])
     assert len(calls) == n_calls
+
+
+def test_ndcg_credits_each_gold_section_once():
+    from eval.metrics import ndcg_at_k
+    # two chunks cut from the same gold section must not push nDCG above 1
+    sections = {"a": ("s1",), "b": ("s1",), "c": ("s2",)}
+    assert ndcg_at_k(["a", "b"], sections, {"s1"}) == 1.0
+    assert ndcg_at_k(["a", "b", "c"], sections, {"s1", "s2"}) < 1.0
